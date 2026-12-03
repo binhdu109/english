@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const { data, error: authError } = await supabase.auth.getUser();
   if (authError || !data.user) {
     return NextResponse.json(
-      { error: "Vui lòng đăng nhập để luyện cùng AI Speaking Coach." },
+      { error: "Hồ sơ học chưa sẵn sàng. Hãy tải lại trang để thử lại." },
       { status: 401 },
     );
   }

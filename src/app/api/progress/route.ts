@@ -10,7 +10,7 @@ const isConfigured = () =>
 async function getAuthenticatedClient() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return { error: "Vui lòng đăng nhập để đồng bộ tiến độ." };
+  if (error || !data.user) return { error: "Hồ sơ học chưa sẵn sàng. Hãy tải lại trang." };
   return { supabase, user: data.user };
 }
 

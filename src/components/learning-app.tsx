@@ -45,6 +45,7 @@ import {
   type LearningWord,
   type Skill,
 } from "@/lib/learning-data";
+import { createClient as createSupabaseClient } from "@/lib/supabase/browser";
 
 type PageId =
   | "overview"
@@ -125,6 +126,7 @@ export function LearningApp() {
   const [supabaseConfigured, setSupabaseConfigured] = useState<boolean | null>(
     null,
   );
+  const [profileReady, setProfileReady] = useState<boolean | null>(null);
   const messageEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
@@ -163,10 +165,35 @@ export function LearningApp() {
         setSupabaseConfigured(status.supabaseConfigured);
         if (!status.supabaseConfigured) return;
 
+        const supabase = createSupabaseClient();
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!session) {
+          const { error: signInError } = await supabase.auth.signInAnonymously();
+          if (signInError) {
+            if (active) {
+              setProfileReady(false);
+              setChatStatus(
+                "Không tạo được hồ sơ học tự động. Hãy bật Anonymous Sign-Ins trong Supabase.",
+              );
+            }
+            return;
+          }
+        }
+        if (!active) return;
+        setProfileReady(true);
+
         const progressResponse = await fetch("/api/progress");
-        if (progressResponse.status === 401) return;
+        if (progressResponse.status === 401) {
+          setProfileReady(false);
+          setChatStatus("Phiên học chưa sẵn sàng. Hãy tải lại trang để thử lại.");
+          return;
+        }
         if (!progressResponse.ok) {
-          throw new Error("Không tải được tiến độ từ tài khoản.");
+          throw new Error("Không tải được tiến độ đã đồng bộ.");
         }
         const payload = (await progressResponse.json()) as {
           progress: { completed_lessons: number } | null;
@@ -179,9 +206,11 @@ export function LearningApp() {
           );
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.error("Unable to initialize learner profile", error);
         if (!active) return;
-        setChatStatus("Không kiểm tra được cấu hình dịch vụ; tiến độ vẫn ở trên thiết bị.");
+        setProfileReady(false);
+        setChatStatus("Không khởi tạo được hồ sơ học; tiến độ vẫn lưu trên thiết bị.");
       });
 
     return () => {
@@ -224,17 +253,17 @@ export function LearningApp() {
     setCompletedLessons(updated);
     setLessonCompleted(true);
     window.localStorage.setItem("lingopath-completed-lessons", String(updated));
-    if (supabaseConfigured) {
+    if (profileReady) {
       fetch("/api/progress", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ completedLessons: updated, course }),
       })
         .then((response) => {
-          if (!response.ok) setChatStatus("Chưa đồng bộ được tiến độ lên tài khoản.");
+          if (!response.ok) setChatStatus("Chưa đồng bộ được tiến độ; bản trên thiết bị đã được lưu.");
         })
         .catch(() => {
-          setChatStatus("Không kết nối được backend; tiến độ vẫn được lưu trên thiết bị này.");
+          setChatStatus("Không kết nối được backend; tiến độ vẫn lưu trên thiết bị này.");
         });
     }
   };
@@ -275,7 +304,7 @@ export function LearningApp() {
           },
         ]);
         if (response.status === 401) {
-          setChatStatus("Đăng nhập để dùng AI coach và lưu tiến độ.");
+          setChatStatus("Phiên học tự động chưa sẵn sàng. Hãy tải lại trang để thử lại.");
         }
         return;
       }
@@ -392,7 +421,7 @@ export function LearningApp() {
     <>
       <div className="section-heading">
         <div>
-          <h1>Chào bạn, Learner 👋</h1>
+          <h1>Chào Thanh Bình 👋</h1>
           <p>Mỗi ngày một chút, tiến bộ thật xa.</p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -928,9 +957,9 @@ export function LearningApp() {
                   <CheckCircle2 size={16} />
                   <span>Bài học đã hoàn thành và tiến độ được lưu trên thiết bị.</span>
                 </div>
-                {supabaseConfigured && (
+                {profileReady && (
                   <div className="eyebrow">
-                    Nếu đã đăng nhập, tiến độ cũng được đồng bộ lên tài khoản.
+                    Tiến độ cũng được đồng bộ tự động.
                   </div>
                 )}
               </>
@@ -1135,21 +1164,26 @@ export function LearningApp() {
               AI để tạo phản hồi. Bạn có thể nhập bằng bàn phím thay cho micro.
             </span>
           </div>
-          {(aiConfigured === false || supabaseConfigured === false) && (
+          {(aiConfigured === false ||
+            supabaseConfigured === false ||
+            (supabaseConfigured === true && profileReady === false)) && (
             <div className="notice">
               <Info size={15} />
               <span>
-                {aiConfigured === false
-                  ? "AI đang chờ cấu hình API key ở backend."
-                  : "Tài khoản và đồng bộ tiến độ đang chờ cấu hình Supabase."}
-                {" "}Có thể khám phá giao diện; AI cần cấu hình dịch vụ trước khi trò chuyện.
+                {aiConfigured === false && "AI đang chờ cấu hình API key ở backend. "}
+                {supabaseConfigured === false &&
+                  "Đồng bộ đám mây chưa được cấu hình; tiến độ vẫn lưu trên thiết bị. "}
+                {supabaseConfigured === true &&
+                  profileReady === false &&
+                  "Chưa tạo được hồ sơ học tự động; hãy bật Anonymous Sign-Ins trong Supabase. "}
+                Có thể tiếp tục học; một số dịch vụ có thể chưa sẵn sàng.
               </span>
             </div>
           )}
-          {aiConfigured && supabaseConfigured && (
+          {aiConfigured && profileReady === true && (
             <div className="notice" style={{ borderColor: "#d5eddf", background: "#f2fbf6", color: "#397956" }}>
               <CheckCircle2 size={15} />
-              <span>AI và tài khoản đã sẵn sàng. Đăng nhập để bắt đầu luyện.</span>
+              <span>Xin chào Thanh Bình! Hồ sơ học đã sẵn sàng, không cần đăng nhập.</span>
             </div>
           )}
         </aside>
@@ -1208,10 +1242,10 @@ export function LearningApp() {
             >
               <AudioLines size={17} />
             </button>
-            <Link className="profile-chip" href="/login">
-              <span className="avatar">L</span>
-              <span>Đăng nhập</span>
-            </Link>
+            <div aria-label="Hồ sơ học viên Thanh Bình" className="profile-chip">
+              <span className="avatar">TB</span>
+              <span>Thanh Bình</span>
+            </div>
           </div>
         </header>
 
