@@ -587,7 +587,9 @@ export function LearningApp() {
               Ôn tập <ChevronRight size={14} />
             </button>
           </div>
-          <WordCard word={words[currentWord % words.length]} />
+          <WordCard
+            word={words[currentWord % words.length]}
+          />
           <div className="notice" style={{ marginTop: 12 }}>
             <Info size={15} />
             <span>
@@ -1355,12 +1357,40 @@ function StatCard({
 }
 
 function WordCard({ word, large = false }: { word: LearningWord; large?: boolean }) {
+  const [audioError, setAudioError] = useState("");
+
+  const pronounce = () => {
+    setAudioError("");
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      setAudioError("Trình duyệt này chưa hỗ trợ phát âm.");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(word.word);
+    utterance.lang = "en-US";
+    utterance.rate = 0.85;
+    utterance.onerror = () => setAudioError("Không phát được âm thanh trên trình duyệt này.");
+    window.speechSynthesis.speak(utterance);
+  };
+
   return (
     <div className="word-card" style={large ? { padding: 21 } : undefined}>
       <div className="word-top">
         <div>
           <strong style={large ? { fontSize: 32 } : undefined}>{word.word}</strong>
-          <div className="pronunciation">{word.pronunciation} · {word.level}</div>
+          <div className="pronunciation-row">
+            <div className="pronunciation">{word.pronunciation} · {word.level}</div>
+            <button
+              aria-label={`Nghe phát âm ${word.word}`}
+              className="word-audio-button"
+              onClick={pronounce}
+              title="Nghe phát âm"
+              type="button"
+            >
+              <Volume2 aria-hidden="true" size={16} />
+            </button>
+          </div>
         </div>
         <a
           aria-label={`Tra ${word.word} trên Cambridge Dictionary`}
@@ -1372,6 +1402,7 @@ function WordCard({ word, large = false }: { word: LearningWord; large?: boolean
           Cambridge <ArrowRight size={12} />
         </a>
       </div>
+      {audioError && <p className="word-audio-error" role="status">{audioError}</p>}
       <div className="word-meaning">{word.meaning}</div>
       <p className="word-example">“{word.example}”</p>
     </div>
