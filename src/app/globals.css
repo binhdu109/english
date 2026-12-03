@@ -694,13 +694,12 @@ a {
   line-height: 1.55;
 }
 
-.word-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #665ad1;
+.word-source-note {
+  max-width: 130px;
+  color: #8783a5;
   font-size: 10px;
-  font-weight: 800;
+  line-height: 1.4;
+  text-align: right;
 }
 
 .notice {

@@ -170,8 +170,6 @@ export const toeicWords: LearningWord[] = [
   },
 ];
 
-export const cambridgeDictionaryUrl = (word: string) =>
-  `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}`;
 
 export const recommendedLessons: Record<Course, string[]> = {
   IELTS: [

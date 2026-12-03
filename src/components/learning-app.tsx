@@ -29,7 +29,6 @@ import {
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
-  cambridgeDictionaryUrl,
   getPlacementFeedback,
   ieltsWords,
   lessons,
@@ -593,8 +592,8 @@ export function LearningApp() {
           <div className="notice" style={{ marginTop: 12 }}>
             <Info size={15} />
             <span>
-              Danh sách từ do ứng dụng biên soạn; bấm “Tra Cambridge” để xem mục từ
-              trong Cambridge Dictionary. Đây không phải bộ dữ liệu Cambridge được cấp phép.
+              Từ vựng và ví dụ do ứng dụng biên soạn để luyện tập; đây không phải tài liệu
+              chính thức hay được Cambridge xác nhận.
             </span>
           </div>
         </section>
@@ -737,7 +736,7 @@ export function LearningApp() {
       <div className="section-heading">
         <div>
           <h1>Từ vựng theo ngữ cảnh</h1>
-          <p>Học từ trong câu, ôn tập chủ động và tra cứu nguồn tham khảo.</p>
+          <p>Học từ trong câu, xem nghĩa và nghe phát âm ngay trong ứng dụng.</p>
         </div>
         <span className="tag"><BookText size={13} /> {course} · {word.level}</span>
       </div>
@@ -785,23 +784,15 @@ export function LearningApp() {
             </button>
           ))}
         </div>
-        <div className="inline-row" style={{ justifyContent: "space-between", gap: 12, marginTop: 18 }}>
-          <a
-            className="word-source"
-            href={cambridgeDictionaryUrl(word.word)}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Tra Cambridge Dictionary <ArrowRight size={13} />
-          </a>
+        <div className="inline-row" style={{ justifyContent: "flex-end", gap: 12, marginTop: 18 }}>
           <button className="button-primary" onClick={nextWord} type="button">
             Từ tiếp theo <ArrowRight size={14} />
           </button>
         </div>
       </section>
       <p className="page-footer">
-        Các mục từ và ví dụ trong ứng dụng là nội dung học tập tự biên soạn. Cambridge Dictionary là
-        nguồn tra cứu bên ngoài; ứng dụng không sao chép hay đại diện cho Cambridge.
+        Các mục từ, nghĩa và ví dụ do ứng dụng biên soạn; đây không phải tài liệu chính thức hay được
+        Cambridge xác nhận.
       </p>
     </>
   );
@@ -1392,15 +1383,7 @@ function WordCard({ word, large = false }: { word: LearningWord; large?: boolean
             </button>
           </div>
         </div>
-        <a
-          aria-label={`Tra ${word.word} trên Cambridge Dictionary`}
-          className="word-source"
-          href={cambridgeDictionaryUrl(word.word)}
-          rel="noreferrer"
-          target="_blank"
-        >
-          Cambridge <ArrowRight size={12} />
-        </a>
+        <span className="word-source-note">Từ vựng tự biên soạn</span>
       </div>
       {audioError && <p className="word-audio-error" role="status">{audioError}</p>}
       <div className="word-meaning">{word.meaning}</div>
