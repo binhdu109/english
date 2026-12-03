@@ -8,7 +8,6 @@ export type LearningWord = {
   meaning: string;
   example: string;
   level: string;
-  options: string[];
 };
 
 export type ExerciseQuestion = {
@@ -123,7 +122,6 @@ export const ieltsWords: LearningWord[] = [
     meaning: "kiên cường, có khả năng phục hồi",
     example: "Communities can be resilient in the face of change.",
     level: "B2",
-    options: ["kiên cường", "tạm thời", "phức tạp", "có lợi"],
   },
   {
     word: "significant",
@@ -131,7 +129,6 @@ export const ieltsWords: LearningWord[] = [
     meaning: "đáng kể, quan trọng",
     example: "The study found a significant change in behaviour.",
     level: "B1",
-    options: ["đáng kể", "riêng tư", "ngẫu nhiên", "bất tiện"],
   },
   {
     word: "sustainable",
@@ -139,7 +136,6 @@ export const ieltsWords: LearningWord[] = [
     meaning: "bền vững",
     example: "Cities are looking for more sustainable transport.",
     level: "B2",
-    options: ["bền vững", "đắt đỏ", "cổ xưa", "cạnh tranh"],
   },
 ];
 
@@ -150,7 +146,6 @@ export const toeicWords: LearningWord[] = [
     meaning: "cuộc hẹn",
     example: "Please confirm your appointment by email.",
     level: "A2",
-    options: ["cuộc hẹn", "hóa đơn", "kho hàng", "hợp đồng"],
   },
   {
     word: "shipment",
@@ -158,7 +153,6 @@ export const toeicWords: LearningWord[] = [
     meaning: "lô hàng, việc giao hàng",
     example: "The shipment is expected to arrive on Friday.",
     level: "B1",
-    options: ["lô hàng", "cuộc họp", "thư mời", "bản báo cáo"],
   },
   {
     word: "efficient",
@@ -166,7 +160,6 @@ export const toeicWords: LearningWord[] = [
     meaning: "hiệu quả",
     example: "The new process is more efficient.",
     level: "B1",
-    options: ["hiệu quả", "đông đúc", "thận trọng", "hàng năm"],
   },
 ];
 

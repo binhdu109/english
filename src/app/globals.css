@@ -694,6 +694,34 @@ a {
   line-height: 1.55;
 }
 
+.vocabulary-answer-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.vocabulary-answer-row {
+  display: flex;
+  gap: 9px;
+}
+
+.vocabulary-answer-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  padding: 0 13px;
+  font-size: 16px;
+}
+
+.vocabulary-answer-input:focus {
+  border-color: #8c82ed;
+  outline: 3px solid rgb(102 90 209 / 12%);
+}
+
 .word-source-note {
   max-width: 130px;
   color: #8783a5;

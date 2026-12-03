@@ -75,6 +75,17 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
 
+function normalizeVocabularyAnswer(answer: string) {
+  return answer
+    .trim()
+    .toLocaleLowerCase("vi-VN")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[.,!?;:]/g, "")
+    .replace(/\s+/g, " ");
+}
+
 const navigation: { id: PageId; label: string; icon: typeof Home }[] = [
   { id: "overview", label: "Tổng quan", icon: Home },
   { id: "roadmap", label: "Lộ trình", icon: Target },
@@ -108,7 +119,8 @@ export function LearningApp() {
   const [assessmentSubmitted, setAssessmentSubmitted] = useState(false);
   const [lessonAudioStatus, setLessonAudioStatus] = useState("");
   const [currentWord, setCurrentWord] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [vocabularyAnswer, setVocabularyAnswer] = useState("");
+  const [vocabularyResult, setVocabularyResult] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
@@ -392,14 +404,34 @@ export function LearningApp() {
   const chooseCourse = (nextCourse: Course) => {
     setCourse(nextCourse);
     setCurrentWord(0);
-    setSelectedAnswer(null);
+    setVocabularyAnswer("");
+    setVocabularyResult(null);
     setAssessmentAnswers({});
     setAssessmentSubmitted(false);
   };
 
+  const openVocabularyReview = () => {
+    setVocabularyAnswer("");
+    setVocabularyResult(null);
+    setPage("vocabulary");
+  };
+
+  const checkVocabularyAnswer = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const answer = normalizeVocabularyAnswer(vocabularyAnswer);
+    if (!answer) return;
+
+    const acceptedAnswers = [
+      word.meaning,
+      ...word.meaning.split(/[;,]/),
+    ].map(normalizeVocabularyAnswer);
+    setVocabularyResult(acceptedAnswers.includes(answer));
+  };
+
   const nextWord = () => {
     setCurrentWord((index) => (index + 1) % words.length);
-    setSelectedAnswer(null);
+    setVocabularyAnswer("");
+    setVocabularyResult(null);
   };
 
   const playLessonAudio = () => {
@@ -582,7 +614,7 @@ export function LearningApp() {
         <section className="panel">
           <div className="card-heading">
             <h3>Từ vựng hôm nay</h3>
-            <button className="text-link" onClick={() => setPage("vocabulary")} type="button">
+            <button className="text-link" onClick={openVocabularyReview} type="button">
               Ôn tập <ChevronRight size={14} />
             </button>
           </div>
@@ -736,7 +768,7 @@ export function LearningApp() {
       <div className="section-heading">
         <div>
           <h1>Từ vựng theo ngữ cảnh</h1>
-          <p>Học từ trong câu, xem nghĩa và nghe phát âm ngay trong ứng dụng.</p>
+          <p>Tự nhập nghĩa để ôn tập, nghe phát âm và xem đáp án sau khi kiểm tra.</p>
         </div>
         <span className="tag"><BookText size={13} /> {course} · {word.level}</span>
       </div>
@@ -745,50 +777,45 @@ export function LearningApp() {
           <h3>Thẻ từ vựng · {currentWord + 1}/{words.length}</h3>
           <span className="tag">Ôn tập ngắn</span>
         </div>
-        <WordCard word={word} large />
+        <WordCard word={word} large showMeaning={false} />
         <div className="card-heading" style={{ marginTop: 24 }}>
-          <h3>Chọn nghĩa phù hợp</h3>
-          {selectedAnswer && (
-            <span className={`tag ${selectedAnswer === word.meaning ? "done" : ""}`}>
-              {selectedAnswer === word.meaning ? "Chính xác" : "Thử lại ở từ kế tiếp"}
-            </span>
-          )}
+          <h3>Tự viết nghĩa của từ</h3>
+          <span className="tag">Nhập nghĩa tiếng Việt</span>
         </div>
-        <div className="skill-grid">
-          {word.options.map((option) => (
-            <button
-              aria-pressed={selectedAnswer === option}
-              className="skill-card"
-              key={option}
-              onClick={() => setSelectedAnswer(option)}
-              style={{
-                borderColor:
-                  selectedAnswer === option
-                    ? option === word.meaning
-                      ? "#7bd1a4"
-                      : "#edaaaa"
-                    : undefined,
-                background:
-                  selectedAnswer === option
-                    ? option === word.meaning
-                      ? "#f0fbf5"
-                      : "#fff7f6"
-                    : undefined,
-              }}
-              type="button"
+        {vocabularyResult === null ? (
+          <form className="vocabulary-answer-form" onSubmit={checkVocabularyAnswer}>
+            <label className="eyebrow" htmlFor="vocabulary-answer">Nghĩa tiếng Việt</label>
+            <div className="vocabulary-answer-row">
+              <input
+                autoComplete="off"
+                className="vocabulary-answer-input"
+                id="vocabulary-answer"
+                onChange={(event) => setVocabularyAnswer(event.target.value)}
+                placeholder="Tự nhập nghĩa của từ..."
+                required
+                value={vocabularyAnswer}
+              />
+              <button className="button-primary" type="submit">
+                Kiểm tra <CheckCircle2 size={15} />
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div
+              aria-live="polite"
+              className={`assessment-result${vocabularyResult ? " success" : ""}`}
             >
-              <strong style={{ marginTop: 0 }}>{option}</strong>
-              {selectedAnswer === option && (
-                <span>{option === word.meaning ? "Đúng rồi!" : "Chưa đúng, đáp án đã được đánh dấu."}</span>
-              )}
-            </button>
-          ))}
-        </div>
-        <div className="inline-row" style={{ justifyContent: "flex-end", gap: 12, marginTop: 18 }}>
-          <button className="button-primary" onClick={nextWord} type="button">
-            Từ tiếp theo <ArrowRight size={14} />
-          </button>
-        </div>
+              <strong>{vocabularyResult ? "Chính xác!" : "Chưa chính xác."}</strong>
+              <span>Nghĩa: {word.meaning}</span>
+            </div>
+            <div className="inline-row" style={{ justifyContent: "flex-end", gap: 12, marginTop: 18 }}>
+              <button className="button-primary" onClick={nextWord} type="button">
+                Từ tiếp theo <ArrowRight size={14} />
+              </button>
+            </div>
+          </>
+        )}
       </section>
       <p className="page-footer">
         Các mục từ, nghĩa và ví dụ do ứng dụng biên soạn; đây không phải tài liệu chính thức hay được
@@ -1198,7 +1225,7 @@ export function LearningApp() {
               aria-current={page === id ? "page" : undefined}
               className={`nav-item${page === id ? " active" : ""}`}
               key={id}
-              onClick={() => setPage(id)}
+              onClick={() => (id === "vocabulary" ? openVocabularyReview() : setPage(id))}
               type="button"
             >
               <Icon size={17} strokeWidth={2} />
@@ -1263,7 +1290,7 @@ export function LearningApp() {
             aria-current={page === id ? "page" : undefined}
             className={page === id ? "active" : ""}
             key={id}
-            onClick={() => setPage(id)}
+            onClick={() => (id === "vocabulary" ? openVocabularyReview() : setPage(id))}
             type="button"
           >
             <Icon size={18} />
@@ -1347,7 +1374,15 @@ function StatCard({
   );
 }
 
-function WordCard({ word, large = false }: { word: LearningWord; large?: boolean }) {
+function WordCard({
+  word,
+  large = false,
+  showMeaning = true,
+}: {
+  word: LearningWord;
+  large?: boolean;
+  showMeaning?: boolean;
+}) {
   const [audioError, setAudioError] = useState("");
 
   const pronounce = () => {
@@ -1386,7 +1421,7 @@ function WordCard({ word, large = false }: { word: LearningWord; large?: boolean
         <span className="word-source-note">Từ vựng tự biên soạn</span>
       </div>
       {audioError && <p className="word-audio-error" role="status">{audioError}</p>}
-      <div className="word-meaning">{word.meaning}</div>
+      {showMeaning && <div className="word-meaning">{word.meaning}</div>}
       <p className="word-example">“{word.example}”</p>
     </div>
   );
