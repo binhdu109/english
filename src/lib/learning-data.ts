@@ -28,7 +28,10 @@ export type LearningLesson = {
   questions: ExerciseQuestion[];
 };
 
-export type PlacementQuestion = ExerciseQuestion;
+export type PlacementQuestion = ExerciseQuestion & {
+  skill?: "Listening" | "Reading";
+  audioScript?: string;
+};
 
 export const roadmap = [
   {
@@ -451,38 +454,50 @@ export const placementTests: Record<Course, PlacementQuestion[]> = {
   ],
   TOEIC: [
     {
+      skill: "Listening",
+      prompt: "Listen to the announcement and choose the correct answer.",
+      audioScript:
+        "Attention, employees. The client meeting has been moved to Conference Room B at ten thirty.",
+      options: [
+        "The meeting is in Conference Room B.",
+        "The meeting has been cancelled.",
+        "The meeting begins at eleven thirty.",
+      ],
+      answer: "The meeting is in Conference Room B.",
+      explanation: "Thông báo cho biết cuộc họp được chuyển đến Conference Room B.",
+    },
+    {
+      skill: "Listening",
+      prompt: "Listen to the question and choose the best response.",
+      audioScript: "When will the new office chairs be delivered?",
+      options: [
+        "They should arrive on Thursday.",
+        "The chairs are comfortable.",
+        "We ordered them online.",
+      ],
+      answer: "They should arrive on Thursday.",
+      explanation: "Câu hỏi When cần câu trả lời về thời gian.",
+    },
+    {
+      skill: "Reading",
       prompt: "Please confirm your ______ for the client meeting.",
       options: ["appointment", "appliance", "applicant"],
       answer: "appointment",
       explanation: "Appointment là cuộc hẹn đã được sắp xếp.",
     },
     {
+      skill: "Reading",
       prompt: "The new software makes the process more ______.",
       options: ["efficient", "efficiency", "efficiently"],
       answer: "efficient",
       explanation: "Sau makes the process more cần tính từ efficient.",
     },
     {
-      prompt: "Where can I find the updated price list?",
-      options: [
-        "It is attached to the email.",
-        "The list was expensive.",
-        "At three o’clock yesterday.",
-      ],
-      answer: "It is attached to the email.",
-      explanation: "Câu hỏi Where cần một câu trả lời về vị trí.",
-    },
-    {
+      skill: "Reading",
       prompt: "The shipment is expected to arrive ______ Friday.",
       options: ["in", "on", "at"],
       answer: "on",
       explanation: "Dùng on với ngày trong tuần.",
-    },
-    {
-      prompt: "Choose the most professional email closing.",
-      options: ["Best regards,", "See ya, maybe.", "Answer me fast."],
-      answer: "Best regards,",
-      explanation: "Best regards là cách kết email công việc lịch sự.",
     },
   ],
 };

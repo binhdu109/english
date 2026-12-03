@@ -1,0 +1,481 @@
+.panel {
+  min-width: 0;
+  margin-bottom: 16px;
+  border: 1px solid #e8edf2;
+  border-radius: 19px;
+  background: #fff;
+  padding: 19px;
+}
+
+.sectionHeading,
+.gameTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHeading h3,
+.activeHeading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.sectionHeading p,
+.activeHeading p {
+  margin: 6px 0 0;
+  color: #8290a3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.courseTag {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #f0eeff;
+  padding: 6px 10px;
+  color: #6758e8;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.gameGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.gameCard {
+  position: relative;
+  display: grid;
+  min-height: 136px;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  border: 1px solid #e8edf2;
+  border-radius: 14px;
+  background: #fff;
+  padding: 13px;
+  color: #1d2735;
+  text-align: left;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.gameCard:hover {
+  transform: translateY(-2px);
+  border-color: #c9c3ff;
+  background: #fcfbff;
+}
+
+.gameCard:focus-visible,
+.backButton:focus-visible,
+.token:focus-visible,
+.matchButton:focus-visible,
+.audioButton:focus-visible,
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.nextButton:focus-visible {
+  outline: 3px solid rgb(102 90 209 / 24%);
+  outline-offset: 2px;
+}
+
+.gameIcon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border-radius: 11px;
+  background: #f0eeff;
+  color: #6758e8;
+}
+
+.gameCardTitle {
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.gameCardDescription {
+  padding-right: 14px;
+  color: #8290a3;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.gameCardArrow {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  color: #9c95ed;
+}
+
+.activePanel {
+  padding: 19px;
+}
+
+.gameTopBar {
+  min-height: 32px;
+}
+
+.backButton {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: #f6f7fa;
+  padding: 0 10px;
+  color: #59677a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.activeHeading {
+  margin: 17px 0;
+}
+
+.exercise {
+  display: grid;
+  gap: 13px;
+}
+
+.pictureCard {
+  display: grid;
+  min-height: 190px;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  border: 1px solid #e8edf2;
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 50% 30%, #fff 0, #f8f7ff 55%, #f0eeff 100%);
+  padding: 20px;
+  text-align: center;
+}
+
+.pictureCard > span {
+  font-size: clamp(42px, 8vw, 64px);
+  line-height: 1;
+}
+
+.pictureCard p {
+  margin: 0;
+  color: #59677a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.instruction {
+  margin: 0;
+  color: #647286;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.answerForm {
+  display: grid;
+  gap: 8px;
+}
+
+.answerForm label {
+  color: #647286;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.answerRow {
+  display: flex;
+  gap: 9px;
+}
+
+.answerRow input,
+.answerForm textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  border: 1px solid #e1e6ed;
+  border-radius: 10px;
+  background: #fff;
+  padding: 10px 12px;
+  color: #1d2735;
+  font: inherit;
+  font-size: 16px;
+}
+
+.answerForm textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.answerRow input:focus,
+.answerForm textarea:focus {
+  border-color: #8c82ed;
+  outline: 3px solid rgb(102 90 209 / 12%);
+}
+
+.primaryButton,
+.secondaryButton,
+.nextButton {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.primaryButton,
+.nextButton {
+  background: #6758e8;
+  color: #fff;
+}
+
+.primaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.secondaryButton {
+  border: 1px solid #e1e6ed;
+  background: #fff;
+  color: #59677a;
+}
+
+.phraseCard {
+  border: 1px dashed #c9c3ff;
+  border-radius: 12px;
+  background: #fcfbff;
+  padding: 18px 14px;
+  color: #5146c8;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+
+.sentenceBoard {
+  display: flex;
+  min-height: 82px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed #c9c3ff;
+  border-radius: 12px;
+  background: #fcfbff;
+  padding: 12px;
+}
+
+.boardHint {
+  color: #98a2b1;
+  font-size: 12px;
+}
+
+.tokenBank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.token {
+  min-height: 38px;
+  border: 1px solid #e1e6ed;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 11px;
+  color: #344154;
+  font-size: 13px;
+}
+
+.selectedToken {
+  border-color: #d7d2ff;
+  background: #f0eeff;
+  color: #5146c8;
+}
+
+.matchingGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.matchingColumn {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.matchingColumn h4 {
+  margin: 0 0 2px;
+  color: #8290a3;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.matchButton {
+  min-height: 43px;
+  border: 1px solid #e1e6ed;
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 10px;
+  color: #344154;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.matchSelected {
+  border-color: #8c82ed;
+  background: #f0eeff;
+  color: #5146c8;
+}
+
+.matchCorrect {
+  border-color: #b7e4c9;
+  background: #f2fbf6;
+  color: #246b43;
+}
+
+.matchButton:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.audioPrompt {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.audioButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 11px;
+  background: #f0eeff;
+  padding: 0 14px;
+  color: #5146c8;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.audioPrompt p {
+  margin: 0;
+  color: #8290a3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.translationReview {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #dfeee5;
+  border-radius: 12px;
+  background: #f6fbf8;
+  padding: 13px;
+}
+
+.translationReview strong {
+  font-size: 12px;
+}
+
+.translationReview p {
+  margin: 0;
+  color: #43564a;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.translationReview > span {
+  color: #647286;
+  font-size: 11px;
+}
+
+.selfReviewButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 13px 0 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.feedback.success {
+  background: #f2fbf6;
+  color: #246b43;
+}
+
+.feedback.retry {
+  background: #fff6f1;
+  color: #a45835;
+}
+
+.feedback.info {
+  background: #f4f6fb;
+  color: #59677a;
+}
+
+.nextButton {
+  margin-top: 13px;
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .panel,
+  .activePanel {
+    padding: 15px;
+  }
+
+  .gameGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gameCard {
+    min-height: 138px;
+    padding: 11px;
+  }
+
+  .gameCardTitle {
+    font-size: 12px;
+  }
+
+  .gameCardDescription {
+    font-size: 10px;
+  }
+
+  .sectionHeading {
+    align-items: flex-start;
+  }
+
+  .answerRow {
+    flex-direction: column;
+  }
+
+  .answerRow .primaryButton {
+    width: 100%;
+  }
+
+  .matchingGrid {
+    gap: 8px;
+  }
+
+  .matchButton {
+    padding: 8px;
+    font-size: 11px;
+  }
+}

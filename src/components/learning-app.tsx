@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowRight,
   AudioLines,
@@ -45,6 +46,12 @@ import {
   type Skill,
 } from "@/lib/learning-data";
 import { createClient as createSupabaseClient } from "@/lib/supabase/browser";
+import { VocabularyGames } from "@/components/vocabulary-games";
+
+const ToeicAssessment = dynamic(
+  () => import("@/components/toeic-assessment").then((module) => module.ToeicAssessment),
+  { loading: () => <div className="panel" role="status">Đang tải bài đánh giá TOEIC...</div> },
+);
 
 type PageId =
   | "overview"
@@ -772,6 +779,7 @@ export function LearningApp() {
         </div>
         <span className="tag"><BookText size={13} /> {course} · {word.level}</span>
       </div>
+      <VocabularyGames course={course} key={course} words={words} />
       <section className="panel">
         <div className="card-heading">
           <h3>Thẻ từ vựng · {currentWord + 1}/{words.length}</h3>
@@ -1001,8 +1009,7 @@ export function LearningApp() {
   };
 
   const renderAssessment = () => {
-    const allQuestionsAnswered =
-      Object.keys(assessmentAnswers).length === assessmentQuestions.length;
+    const allQuestionsAnswered = Object.keys(assessmentAnswers).length === assessmentQuestions.length;
 
     return (
       <>
@@ -1030,7 +1037,7 @@ export function LearningApp() {
             <Info size={15} />
             <span>
               Đây là bài kiểm tra ngắn do LingoPath biên soạn để gợi ý nội dung học,
-              không phải bài thi chính thức và không dự đoán band IELTS hay điểm TOEIC.
+              không phải bài thi chính thức và không dự đoán band IELTS.
             </span>
           </div>
           {assessmentQuestions.map((question, index) => (
@@ -1276,7 +1283,16 @@ export function LearningApp() {
           {page === "vocabulary" && renderVocabulary()}
           {page === "practice" && renderPractice()}
           {page === "lesson" && renderLesson()}
-          {page === "assessment" && renderAssessment()}
+          {course === "TOEIC" && (
+            <div hidden={page !== "assessment"}>
+              <ToeicAssessment
+                onCourseChange={chooseCourse}
+                onSkillCountChange={setToeicSkillCount}
+                skillCount={toeicSkillCount}
+              />
+            </div>
+          )}
+          {page === "assessment" && course === "IELTS" && renderAssessment()}
           <footer className="page-footer">
             LingoPath là sản phẩm học tập độc lập, không liên kết hay được xác nhận bởi Cambridge,
             IELTS hoặc TOEIC.
